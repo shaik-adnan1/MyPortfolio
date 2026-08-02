@@ -1,0 +1,29 @@
+{
+  "name": "clearance-portfolio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "CLEARANCE — portfolio of Yousuf Adnan Sk., Senior Full Stack Engineer",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173"
+  },
+  "dependencies": {
+    "gsap": "^3.15.0",
+    "lenis": "^1.3.25",
+    "motion": "^12.43.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "split-type": "^0.3.4"
+  },
+  "devDependencies": {
+    "@fontsource-variable/archivo": "^5.3.0",
+    "@fontsource-variable/inter-tight": "^5.3.0",
+    "@fontsource/martian-mono": "^5.3.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@vitejs/plugin-react": "^4.4.0",
+    "tailwindcss": "^4.3.3",
+    "vite": "^6.3.6"
+  }
+}

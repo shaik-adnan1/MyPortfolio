@@ -1,0 +1,499 @@
+@import "tailwindcss";
+
+@config "../../tailwind.config.js";
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   FONTS — all three faces self-hosted, latin subset only.
+
+   The .woff2 files are lifted from @fontsource-variable/archivo,
+   @fontsource/martian-mono and @fontsource-variable/inter-tight into
+   public/fonts/ (see README). Declaring them by hand rather than importing the
+   fontsource stylesheets buys two things the brief asks for: a genuine latin-only
+   subset (the packaged stylesheets ship cyrillic, greek and vietnamese too), and
+   a stable unhashed URL for Archivo so index.html can preload it.
+
+   Archivo is the display face and carries the H1 — the LCP element. It is the
+   only face preloaded; the other two must not compete with it for bandwidth.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Latin + latin punctuation, shared by all three faces. */
+@font-face {
+  font-family: "Archivo Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url("/fonts/archivo-wdth-latin.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inter Tight Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/inter-tight-wght-latin.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Martian Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("/fonts/martian-mono-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Martian Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("/fonts/martian-mono-600-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TOKENS — the single source of truth.
+
+   To rebrand the whole site, change --color-amber. It is the only accent that
+   carries weight; everything else is structural.
+
+   Measured contrast against --vault (WCAG 2.1):
+     bone     14.43:1 AAA      amber     8.60:1 AAA     mint  10.17:1 AAA
+     bone-dim  5.96:1 AA       deny      4.59:1 AA
+     copper    3.80:1 FAIL  →  NON-TEXT ONLY. Rules, borders, hover strokes.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@theme {
+  --color-vault: #0c1416;
+  --color-panel: #131f22;
+  --color-etch: #1e2e31;
+  --color-bone: #e8e2d6;
+  --color-bone-dim: #8a948f;
+  --color-amber: #e9a23b;
+  --color-copper: #b4552d;
+  --color-mint: #6fd2a8;
+  --color-deny: #d4553f;
+
+  --font-display: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Martian Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  --font-body: "Inter Tight Variable", "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+
+  --ease-instrument: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-snap: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --duration-fast: 180ms;
+  --duration-base: 520ms;
+  --duration-slow: 900ms;
+
+  --container-vault: 1440px;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    /* Machined metal, not soft UI. 2px is the absolute ceiling and is only
+       used on the HUD collapse dot. */
+    border-radius: 0;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--color-etch) var(--color-vault);
+  }
+
+  /* Lenis owns scroll position; the native smooth-scroll would fight it. */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-vault);
+    color: var(--color-bone);
+    font-family: var(--font-body);
+    font-size: 17px;
+    line-height: 1.55;
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-stretch: 118%;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    line-height: 0.92;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  ::selection {
+    background: var(--color-amber);
+    color: var(--color-vault);
+  }
+
+  /* Every interactive element gets the same unmistakable amber ring. */
+  :focus-visible {
+    outline: 2px solid var(--color-amber);
+    outline-offset: 2px;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-vault);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-etch);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-copper);
+  }
+}
+
+@layer components {
+  /* ── Type roles ──────────────────────────────────────────────────────── */
+
+  /* Every piece of metadata on this page uses this class. No exceptions. */
+  .mono {
+    font-family: var(--font-mono);
+    font-weight: 400;
+    font-size: 11px;
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-variant-ligatures: none;
+  }
+  .mono-sm {
+    font-size: 10px;
+  }
+  .mono-lg {
+    font-size: 13px;
+  }
+  .mono-strong {
+    font-weight: 600;
+  }
+
+  .prose-vault {
+    font-family: var(--font-body);
+    font-size: clamp(16px, 1.15vw, 19px);
+    line-height: 1.55;
+    max-width: 68ch;
+    color: var(--color-bone);
+    text-wrap: pretty;
+  }
+
+  /* ── Structure ───────────────────────────────────────────────────────── */
+
+  .shell {
+    width: 100%;
+    max-width: var(--container-vault);
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+  @media (min-width: 768px) {
+    .shell {
+      padding-inline: 40px;
+    }
+  }
+  @media (min-width: 1280px) {
+    .shell {
+      padding-inline: 72px;
+    }
+  }
+
+  .section-rhythm {
+    padding-block: 120px;
+  }
+  @media (min-width: 1024px) {
+    .section-rhythm {
+      padding-block: 180px;
+    }
+  }
+
+  .hairline {
+    height: 1px;
+    width: 100%;
+    background: var(--color-etch);
+  }
+
+  /* Instrument-panel detail: 8px L-shaped corner ticks, never a full border. */
+  .bracket {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-color: var(--color-etch);
+    pointer-events: none;
+  }
+  .bracket-tl {
+    top: 0;
+    left: 0;
+    border-top: 1px solid;
+    border-left: 1px solid;
+  }
+  .bracket-tr {
+    top: 0;
+    right: 0;
+    border-top: 1px solid;
+    border-right: 1px solid;
+  }
+  .bracket-bl {
+    bottom: 0;
+    left: 0;
+    border-bottom: 1px solid;
+    border-left: 1px solid;
+  }
+  .bracket-br {
+    bottom: 0;
+    right: 0;
+    border-bottom: 1px solid;
+    border-right: 1px solid;
+  }
+
+  /* ── Custom cursor ───────────────────────────────────────────────────── */
+
+  .cursor-ring,
+  .cursor-dot {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 120;
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform;
+  }
+
+  .cursor-ring {
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--color-etch);
+    display: grid;
+    place-items: center;
+    transition:
+      width var(--duration-fast) var(--ease-instrument),
+      height var(--duration-fast) var(--ease-instrument),
+      border-color var(--duration-fast) var(--ease-instrument),
+      opacity var(--duration-fast) linear;
+  }
+  .cursor-ring[data-mode="interactive"] {
+    width: 48px;
+    height: 48px;
+    border-color: var(--color-amber);
+  }
+  .cursor-ring[data-mode="hud"] {
+    width: 34px;
+    height: 34px;
+    border-color: transparent;
+  }
+
+  .cursor-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--color-amber);
+    transition:
+      background-color var(--duration-fast) var(--ease-instrument),
+      opacity var(--duration-fast) linear;
+  }
+  .cursor-dot[data-mode="interactive"] {
+    background: var(--color-bone);
+  }
+  .cursor-dot[data-mode="hud"] {
+    background: var(--color-amber);
+    width: 2px;
+    height: 2px;
+  }
+
+  /* Crosshair arms — only drawn in HUD mode. */
+  .cursor-cross {
+    position: absolute;
+    background: var(--color-amber);
+    opacity: 0;
+    transition: opacity var(--duration-fast) linear;
+  }
+  .cursor-cross-h {
+    width: 34px;
+    height: 1px;
+  }
+  .cursor-cross-v {
+    width: 1px;
+    height: 34px;
+  }
+  .cursor-ring[data-mode="hud"] .cursor-cross {
+    opacity: 0.9;
+  }
+
+  /* ── Accessibility helpers ───────────────────────────────────────────── */
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .skip-link {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 200;
+    transform: translateY(-120%);
+    background: var(--color-amber);
+    color: var(--color-vault);
+    padding: 12px 20px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: transform var(--duration-fast) var(--ease-snap);
+  }
+  .skip-link:focus {
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* The ACTIVE session's status light. The only looping animation on the page
+   besides the hero's ambient drift. */
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-mint) 45%, transparent);
+  }
+  50% {
+    opacity: 0.72;
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-mint) 0%, transparent);
+  }
+}
+.pulse-dot {
+  animation: pulse-dot 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+/* A soft amber pulse the moment an attribute is verified. Fires once — the
+   animation is attached with the class, so it cannot loop. */
+@keyframes verified-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-amber) 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 9px color-mix(in srgb, var(--color-amber) 0%, transparent);
+  }
+}
+.verified-pulse {
+  animation: verified-pulse 620ms cubic-bezier(0.16, 1, 0.3, 1) 1;
+}
+
+/* The hero's single ambient loop. 60s, imperceptible frame to frame. */
+@keyframes vault-drift {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-46%, -54%) scale(1.12);
+  }
+}
+
+@layer utilities {
+  /* Applied surgically before an animation, removed the moment it settles. */
+  .will-animate {
+    will-change: transform, opacity;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Hides the native cursor only where our custom one is actually running. */
+  html[data-cursor="custom"],
+  html[data-cursor="custom"] * {
+    cursor: none !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   REDUCED MOTION — a genuinely calm page, not a broken one.
+   Lenis is never constructed, all scrubs are killed in JS, and here we strip
+   every remaining transition down to a plain opacity fade.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 200ms !important;
+    transition-property: opacity, color, background-color, border-color !important;
+    scroll-behavior: auto !important;
+  }
+
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  /* Ambient loops carry no information; stop them entirely. */
+  .ambient-glow,
+  .pulse-dot {
+    animation: none !important;
+    opacity: 0.5;
+  }
+}
